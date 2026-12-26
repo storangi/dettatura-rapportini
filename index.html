@@ -68,7 +68,7 @@ function sendText(){
   return;
  }
  if(window.opener){
-  window.opener.postMessage({type:'RAPPORTINO_TESTO',text:text},'https://script.google.com');
+  window.opener.postMessage({type:'RAPPORTINO_TESTO',text:text},'*');
   document.getElementById('status').textContent='Testo inviato al gestionale.';
  }else{
   document.getElementById('status').textContent='Gestionale non collegato. Apri questa pagina dal gestionale.';
