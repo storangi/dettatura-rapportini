@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dettatura rapportini</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;padding:25px;text-align:center}
+main{max-width:500px;margin:35px auto;background:white;padding:25px;border-radius:14px}
+button{background:#176b49;color:white;border:0;border-radius:9px;padding:16px 25px;font-size:18px;margin:10px;cursor:pointer}
+#status{margin:20px;color:#444}
+#result{width:100%;height:160px;box-sizing:border-box;padding:12px;font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<h2>Sistemi Antifurto</h2>
+<h3>Dettatura rapporto</h3>
+<p>Premi il pulsante e racconta il lavoro svolto.</p>
+<button onclick="startDictation()">🎙️ Inizia a parlare</button>
+<button onclick="stopDictation()">Termina</button>
+<p id="status">Pronto</p>
+<textarea id="result" placeholder="Il testo riconosciuto apparirà qui..."></textarea>
+<button onclick="sendText()">Invia al gestionale</button>
+</main>
+<script>
+let rec=null;
+let finalText='';
+
+function startDictation(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  document.getElementById('status').textContent='Riconoscimento vocale non supportato.';
+  return;
+ }
+ rec=new SR();
+ rec.lang='it-IT';
+ rec.continuous=true;
+ rec.interimResults=true;
+ finalText='';
+ document.getElementById('result').value='';
+ document.getElementById('status').textContent='Sto ascoltando...';
+ rec.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal) finalText+=e.results[i][0].transcript+' ';
+   else interim+=e.results[i][0].transcript;
+  }
+  document.getElementById('result').value=finalText+interim;
+ };
+ rec.onerror=e=>{
+  document.getElementById('status').textContent='Errore: '+e.error;
+ };
+ rec.onend=()=>{
+  document.getElementById('status').textContent='Dettatura terminata.';
+ };
+ rec.start();
+}
+
+function stopDictation(){
+ if(rec) rec.stop();
+}
+
+function sendText(){
+ const text=document.getElementById('result').value.trim();
+ if(!text){
+  document.getElementById('status').textContent='Non c’è testo da inviare.';
+  return;
+ }
+ if(window.opener){
+  window.opener.postMessage({type:'RAPPORTINO_TESTO',text:text},'https://script.google.com');
+  document.getElementById('status').textContent='Testo inviato al gestionale.';
+ }else{
+  document.getElementById('status').textContent='Gestionale non collegato. Apri questa pagina dal gestionale.';
+ }
+}
+</script>
+</body>
+</html>
